@@ -216,6 +216,7 @@ def twisted_ring(n, layers, outer, height, steps):
 @pytest.mark.parametrize('fast', [True, False])
 @pytest.mark.parametrize('ring', [
     (12, 3, 1.2, .1, 3),   # HXT wrote past the end of its triangle map (gmsh 5.0.0's too)
+    (32, 4, 1.2, .3, 8),   # and here (fast) TetGen's code read a triangle that is not there
 ])
 def test_a_surface_that_must_be_split_is_an_error(ring, fast):
     """Recovering these surfaces takes new points on them, which crashed the process."""
