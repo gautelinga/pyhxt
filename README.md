@@ -124,8 +124,10 @@ marked `pyhxt:`) into `libpyhxt.so`, and calls it with ctypes.
     searched for;
   - seeds go in first;
   - the global Delaunay pass after boundary recovery is skipped.
-- **Crash fixes.** pyhxt fixes two crashes that HXT has in gmsh 4.13.1: a refinement point
-  with an empty cavity, and refinement points outside the tet that made them.
+- **Crash fixes.** pyhxt fixes three crashes that HXT has in gmsh 4.13.1: a refinement point
+  with an empty cavity, refinement points outside the tet that made them, and a surface that
+  boundary recovery has to split (thin, twisted gaps between coarse walls can need it), which
+  is now an `HXTError`.
 - **Exact mode.** With no switches, the C library gives gmsh's mesh, bit for bit.
 
 To develop:

@@ -82,7 +82,8 @@ def tetrahedralize(points, triangles=None, markers=None, *, volumes=None, holes=
     log: a file to append HXT's messages to. They also go to the logger "pyhxt".
 
     :rtype: Mesh
-    :raises HXTError: with HXT's message if it cannot mesh the surface.
+    :raises HXTError: with HXT's message if it cannot mesh the surface, or only by splitting
+        its triangles.
     """
     lib = _lib.library()
     if triangles is None:
