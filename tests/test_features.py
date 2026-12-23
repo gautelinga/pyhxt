@@ -222,3 +222,14 @@ def test_a_surface_that_must_be_split_is_an_error(ring, fast):
     """Recovering these surfaces takes new points on them, which crashed the process."""
     with pytest.raises(pyhxt.HXTError, match='the surface cannot be kept as it is'):
         pyhxt.tetrahedralize(*twisted_ring(*ring), threads=1, fast=fast)
+
+
+@pytest.mark.parametrize('fast', [True, False])
+def test_points_recovery_adds_get_a_size(fast):
+    """Recovery adds points inside this ring. HXT read their sizes from past the end of its
+    array, and refined without end where it found small ones (size_min bounds that here)."""
+    p, t = twisted_ring(48, 1, 1.2, 3., 3)
+    m = pyhxt.tetrahedralize(p, t, size_min=.02, threads=1, fast=fast,
+                             optimize=False)
+    assert len(m.triangles) == len(t)
+    assert len(m.tets) < 1500   # about 700; 8700 with those sizes

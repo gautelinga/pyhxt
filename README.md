@@ -127,7 +127,8 @@ marked `pyhxt:`) into `libpyhxt.so`, and calls it with ctypes.
 - **Crash fixes.** pyhxt fixes three crashes that HXT has in gmsh 4.13.1: a refinement point
   with an empty cavity, refinement points outside the tet that made them, and a surface that
   boundary recovery has to split (thin, twisted gaps between coarse walls can need it), which
-  is now an `HXTError`. TetGen's recovery code has gmsh 5.0.0's fixes for curved surfaces.
+  is now an `HXTError`. Points that recovery adds inside a volume get a size, which HXT read
+  from past the end of an array. TetGen's recovery code has gmsh 5.0.0's fixes for curved surfaces.
 - **Exact mode.** With no switches, the C library gives gmsh's mesh, bit for bit.
 
 To develop:

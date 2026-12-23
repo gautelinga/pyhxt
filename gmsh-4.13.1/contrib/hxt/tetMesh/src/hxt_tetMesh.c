@@ -153,6 +153,13 @@ HXTStatus hxtTetMesh(HXTMesh* mesh,
     if(oldNumVertices < mesh->vertices.num) {
       HXT_INFO("Steiner(s) point(s) were inserted");
       delOptions.numVerticesInMesh += mesh->vertices.num - oldNumVertices;
+      // pyhxt: the new points have no size yet, and nodalSizes no room for one: refinement
+      // read past its end (gmsh 5.0.0's still does). 0 is undefined: that of the points around
+      if(delOptions.nodalSizes != NULL) {
+        HXT_CHECK( hxtAlignedRealloc(&nodalSizes.array, mesh->vertices.num*sizeof(double)) );
+        for(uint32_t i=oldNumVertices; i<mesh->vertices.num; i++)
+          nodalSizes.array[i] = 0.0;
+      }
     }
 
     t[3] = omp_get_wtime();
