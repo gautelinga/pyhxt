@@ -172,7 +172,7 @@ def test_trimesh_in():
 @pytest.mark.parametrize('fast', [True, False])
 def test_a_grid_surface_does_not_abort(fast):
     """A box whose faces are a 10 x 10 grid, meshed at 0.05: a refinement point got an empty
-    cavity, and HXT (gmsh 4.13.1's too) aborted. pyhxt skips such a point."""
+    cavity, and HXT (gmsh 5.0.0's too) aborted. pyhxt skips such a point."""
     m = pyhxt.tetrahedralize(*shapes.box(n=10), size=.05, fast=fast, threads=1)
     assert volume(m.points, m.tets).sum() == pytest.approx(1, rel=1e-12)
 
@@ -186,3 +186,50 @@ def test_many_threads_on_a_small_mesh():
     a, b, c = (p[t[:, k]] for k in range(3))
     ball = abs(np.einsum('ij,ij->', a, np.cross(b, c))) / 6
     assert volume(m.points, m.tets).sum() == pytest.approx(1 - ball, rel=1e-12)
+
+
+def twisted_ring(n, layers, outer, height, steps):
+    """The solid between cylinders of radius 1 and `outer`, n points around each, their grids
+    turned opposite ways, by `steps` points in all from the bottom to the top. HXT's first
+    Delaunay mesh misses many of its triangles."""
+    index = np.arange(2 * (layers + 1) * n).reshape(2, layers + 1, n)
+    level = np.arange(layers + 1)[:, None] / layers
+    points, triangles = [], []
+    for radius, way in ((1., 1), (outer, -1)):
+        angle = 2 * np.pi / n * (np.arange(n) + way * steps / 2 * level)
+        points.append(np.stack([radius * np.cos(angle), radius * np.sin(angle),
+                                np.broadcast_to(height * level, angle.shape)], -1))
+
+    def band(a, b, along):
+        a1, b1 = np.roll(a, -1), np.roll(b, -1)
+        pair = (a, a1, b1, a, b1, b) if along else (a, a1, b, a1, b1, b)
+        triangles.append(np.stack(pair, -1).reshape(-1, 3))
+
+    for wall in (0, 1):
+        for k in range(layers):
+            band(index[wall, k], index[wall, k + 1], wall == 0)
+    band(index[0, 0], index[1, 0], False)
+    band(index[0, -1], np.roll(index[1, -1], -steps), False)
+    return np.concatenate(points).reshape(-1, 3), np.concatenate(triangles)
+
+
+@pytest.mark.parametrize('fast', [True, False])
+@pytest.mark.parametrize('ring', [
+    (12, 3, 1.2, .1, 3),   # HXT wrote past the end of its triangle map (gmsh 5.0.0's too)
+    (32, 4, 1.2, .3, 8),   # and here (fast) TetGen's code read a triangle that is not there
+])
+def test_a_surface_that_must_be_split_is_an_error(ring, fast):
+    """Recovering these surfaces takes new points on them, which crashed the process."""
+    with pytest.raises(pyhxt.HXTError, match='the surface cannot be kept as it is'):
+        pyhxt.tetrahedralize(*twisted_ring(*ring), threads=1, fast=fast)
+
+
+@pytest.mark.parametrize('fast', [True, False])
+def test_points_recovery_adds_get_a_size(fast):
+    """Recovery adds points inside this ring. HXT read their sizes from past the end of its
+    array, and refined without end where it found small ones (size_min bounds that here)."""
+    p, t = twisted_ring(48, 1, 1.2, 3., 3)
+    m = pyhxt.tetrahedralize(p, t, size_min=.02, threads=1, fast=fast,
+                             optimize=False)
+    assert len(m.triangles) == len(t)
+    assert len(m.tets) < 1500   # about 700; 8700 with those sizes

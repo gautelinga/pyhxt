@@ -71,7 +71,7 @@ def tetrahedralize(points, triangles=None, markers=None, *, volumes=None, holes=
             whose points all lie on one sphere (a ball) makes HXT's first Delaunay
             mesh 10x faster there. Holes are seeds too.
         fast: pyhxt's faster boundary recovery and seeds first (default). False runs HXT
-            exactly as gmsh 4.13.1 does.
+            exactly as gmsh 5.0.0 does.
         reproducible: the same mesh for the same input and number of threads; False is
             faster (~15% at 50 M tets) but the mesh changes from run to run.
 
@@ -82,7 +82,8 @@ def tetrahedralize(points, triangles=None, markers=None, *, volumes=None, holes=
     log: a file to append HXT's messages to. They also go to the logger "pyhxt".
 
     :rtype: Mesh
-    :raises HXTError: with HXT's message if it cannot mesh the surface.
+    :raises HXTError: with HXT's message if it cannot mesh the surface, or only by splitting
+        its triangles.
     """
     lib = _lib.library()
     if triangles is None:

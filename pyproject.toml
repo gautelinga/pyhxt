@@ -39,7 +39,7 @@ version = {attr = "pyhxt.__version__"}
 [tool.ruff]
 line-length = 100
 target-version = "py38"
-extend-exclude = ["gmsh-4.13.1"]
+extend-exclude = ["gmsh-5.0.0"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "B", "BLE", "C4", "UP", "SIM", "RUF"]

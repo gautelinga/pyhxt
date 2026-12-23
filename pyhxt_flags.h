@@ -1,4 +1,4 @@
-/* pyhxt: the switches pyhxt adds to HXT (gmsh 4.13.1), set per call by pyhxt_tetmesh.
+/* pyhxt: the switches pyhxt adds to HXT (gmsh 5.0.0), set per call by pyhxt_tetmesh.
  * With none set, HXT runs exactly as in gmsh. AGPL-3.0-or-later. */
 #ifndef PYHXT_FLAGS_H
 #define PYHXT_FLAGS_H

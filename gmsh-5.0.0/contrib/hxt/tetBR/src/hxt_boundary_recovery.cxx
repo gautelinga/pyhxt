@@ -1,7 +1,7 @@
+#include "hxt_omp.h"
 extern "C" {
 #include "hxt_mesh.h"
 #include "hxt_tools.h"
-#include "hxt_omp.h"
 #include "predicates.h"
 #include "pyhxt_flags.h"  // pyhxt
 }
@@ -75,7 +75,11 @@ static double orient4d(double*, double *, double *, double *, double *,
 #include <cstring>
 
 #ifdef HXT_WITHOUT_GMSH
+#ifndef _MSC_VER
 #warning "Using TetgenBR without Gmsh - please note the different licensing terms"
+#else
+#pragma message "Using TetgenBR without Gmsh - please note the different licensing terms"
+#endif
 #include "tetgenBR.h"
 // pyhxt: each surface triangle's tet, from HXT's triangle-to-tet map, for PYHXT_PREBOND
 static std::vector<tetgenmesh::tetrahedron*> pyhxt_tri_tet;
@@ -566,7 +570,7 @@ int tetgenmesh::reconstructmesh(void *p, double tol){
       }
 
 
-      int counter = 0;
+      uint64_t counter = 0;
       while (tetloop.tet != (tetrahedron *) NULL) {
         tetloop.ver = 11;
         p[0] = org(tetloop);

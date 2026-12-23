@@ -130,14 +130,36 @@ HXTStatus hxtTetMesh(HXTMesh* mesh,
                nbMissingLines);
 
     uint32_t oldNumVertices = mesh->vertices.num;
+    uint64_t oldNumTriangles = mesh->triangles.num;  // pyhxt
     pyhxt_tri2tet = tri2TetMap;  // pyhxt
     HXTStatus brStatus = hxt_boundary_recovery(mesh, options->toleranceInitialDelaunay);
     pyhxt_tri2tet = NULL;
     HXT_CHECK( brStatus );
 
+    // pyhxt: recovery may split surface edges and triangles. The surface is then no longer
+    // the one given, and tri2TetMap, made for that one, too short for hxtGetTri2TetMap
+    // below, which wrote past its end (gmsh 5.0.0's still does)
+    if(mesh->triangles.num != oldNumTriangles) {
+      HXT_CHECK( hxtAlignedFree(&tri2TetMap) );
+      HXT_CHECK( hxtAlignedFree(&lines2TriMap) );
+      HXT_CHECK( hxtAlignedFree(&lines2TetMap) );
+      return HXT_ERROR_MSG( HXT_STATUS_FAILED,
+        "the surface cannot be kept as it is: recovering it took %u new points and split it "
+        "from %" HXTu64 " into %" HXTu64 " triangles. Smaller or less stretched triangles "
+        "where the surface is close to itself may help",
+        mesh->vertices.num - oldNumVertices, oldNumTriangles, mesh->triangles.num);
+    }
+
     if(oldNumVertices < mesh->vertices.num) {
       HXT_INFO("Steiner(s) point(s) were inserted");
       delOptions.numVerticesInMesh += mesh->vertices.num - oldNumVertices;
+      // pyhxt: the new points have no size yet, and nodalSizes no room for one: refinement
+      // read past its end (gmsh 5.0.0's still does). 0 is undefined: that of the points around
+      if(delOptions.nodalSizes != NULL) {
+        HXT_CHECK( hxtAlignedRealloc(&nodalSizes.array, mesh->vertices.num*sizeof(double)) );
+        for(uint32_t i=oldNumVertices; i<mesh->vertices.num; i++)
+          nodalSizes.array[i] = 0.0;
+      }
     }
 
     t[3] = omp_get_wtime();
