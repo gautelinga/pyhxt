@@ -172,7 +172,7 @@ def test_trimesh_in():
 @pytest.mark.parametrize('fast', [True, False])
 def test_a_grid_surface_does_not_abort(fast):
     """A box whose faces are a 10 x 10 grid, meshed at 0.05: a refinement point got an empty
-    cavity, and HXT (gmsh 4.13.1's too) aborted. pyhxt skips such a point."""
+    cavity, and HXT (gmsh 5.0.0's too) aborted. pyhxt skips such a point."""
     m = pyhxt.tetrahedralize(*shapes.box(n=10), size=.05, fast=fast, threads=1)
     assert volume(m.points, m.tets).sum() == pytest.approx(1, rel=1e-12)
 

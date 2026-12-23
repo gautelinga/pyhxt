@@ -1,5 +1,5 @@
-/* pyhxt: HXT's hxtTetMesh called as gmsh 4.13.1's meshGRegionHxt.cpp calls it, on arrays,
- * with pyhxt's switches (pyhxt_flags.h) on top. Built against gmsh 4.13.1's contrib/hxt
+/* pyhxt: HXT's hxtTetMesh called as gmsh 5.0.0's meshGRegionHxt.cpp calls it, on arrays,
+ * with pyhxt's switches (pyhxt_flags.h) on top. Built against gmsh 5.0.0's contrib/hxt
  * sources. AGPL-3.0-or-later. */
 #include <float.h>
 #include <stdio.h>
