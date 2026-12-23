@@ -7,7 +7,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: pipx run ruff check .
   test:
-    runs-on: ubuntu-latest
+    # setup-python has no Python 3.9 for ubuntu-26.04
+    runs-on: ${{ matrix.python == '3.9' && 'ubuntu-24.04' || 'ubuntu-latest' }}
     strategy:
       matrix:
         python: ["3.9", "3.12"]
