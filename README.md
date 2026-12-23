@@ -113,6 +113,8 @@ Examples, in [`examples/`](examples):
   - TetGen also keeps the surface, but runs on one thread.
   - fTetWild copes with broken surfaces, but moves them.
   - gmsh contains HXT; pyhxt skips gmsh's geometry model and its overhead.
+  - gmsh 5 also has a new parallel mesher of its own (`pdel3d`, its default). It is faster than
+    HXT, but on several threads its mesh changes from run to run, even with `Mesh.Reproducible`.
 
 ## How it works
 
